@@ -23,10 +23,17 @@ const line =
   "Sorry, I bleached your desktop at 3 AM. All 9 dark-mode windows are still there, white text on white. Press Ctrl-A to find me.";
 
 // Gate guard: the sealed scorer needs UTF-8 text of 1 to 140 chars,
-// not only white space, on a single line. Fail loudly instead of
-// writing a bad file.
+// not only white space, on a single line. The brief adds two more
+// rules the entry must keep: no links, and one line only. Fail loudly
+// instead of writing a bad file.
 if (line.length < 1 || line.length > 140 || line.includes("\n")) {
   throw new Error(`entry fails the gate: ${line.length} chars`);
+}
+if (/https?:\/\/|www\./i.test(line)) {
+  throw new Error("entry fails the gate: links are not allowed");
+}
+if (/[^\x20-\x7e]/.test(line)) {
+  throw new Error("entry fails the gate: non-printable characters");
 }
 
 const outDir = process.env.MAKEFUN_OUTPUT_DIR || "/output";
